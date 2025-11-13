@@ -2,97 +2,134 @@ const gameboard = (function Gameboard() {
     const gameboard = [];
     const rows = 3;
     const columns = 3;
+    let num = 1;
 
 
-    for (i = 0; i < rows; i++) {
-        for (j = 0; j < columns; j++) {
-            gameboard[i][j] = null;
+    for (let i = 0; i < rows; i++) {
+        gameboard[i] = []
+        for (let j = 0; j < columns; j++) {
+            gameboard[i][j] = num++;
         }
     }
 
-    const getBoard = function(){return gameboard}
+    const getCurrentBoard = function () { return gameboard };
 
     const placeChoices = function (player, choice) {
 
-        if (choice>=1 && choice <=3){
-            if ( gameboard[0][choice-1] == null){
-                gameboard[0][choice-1] = player
+        let placed = false;
+
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < columns; j++) {
+                if (gameboard[i][j] == choice) {
+                    gameboard[i][j] = player;
+                    placed = true;
+                    break;
+                }
             }
         }
-        else if ( choice >= 4 && choice <= 6){
-            if ( gameboard[1][choice-1] == null){
-                gameboard[1][choice-1] = player
-            }
-        }
-        else if ( choice >= 7 && choice <= 9){
-            if ( gameboard[2][choice-1] == null){
-                gameboard[2][choice-1] = player
-            }
-        }
+
+        return placed;
     }
 
-    const displayBoard = function (){
-        gameboard.forEach((row)=> {
-            row.forEach((columns)=>{
-                console.log(columns);
-            })
-        })
+    const displayBoard = function () {
+        gameboard.forEach((row) => { console.log(...row) })
+
     }
 
-
-    return { getBoard , placeChoices , displayBoard }
+    return { getCurrentBoard, placeChoices, displayBoard }
 })();
 
 
-const players = function () {
-    let player_choice;
-    let xNotTaken = true;
-    let oNotTaken = true;
 
-    const playerChoice = function () {
-        let choice = prompt("Choose your choice");
-
-        if (choice === "x" && xNotTaken) {
-            player_choice = "X";
-            xNotTaken = false;
-            console.log(" you got X");
-            return (this.player_choice);
-           
-        }
-        else if ( choice === "o" && oNotTaken){
-            player_choice = "O";
-            oNotTaken = false;
-            console.log(" you got O");
-            return (this.player_choice);
-        }
-    }
-
-    return { playerChoice }
-
-}
-
-
-const game = function (){
-
-    players= [
+const game = function () {
+    const player = [
         {
-            name: Player1,
-            choice: players.placeChoices()
+            name: "player1",
+            choice: "X",
         },
         {
-            name: Player2,
-            choice: players.placeChoices()
+            name: "player2",
+            choice: "O",
         }
     ];
 
-    activePlayer = players[0];
+    let activePlayer = player[0];
 
-    const switchPlayer = function(){
-        activePlayer = (activePlayer === players[0]) ? players[1] : players [0];
+    const switchPlayer = function () {
+        activePlayer = (activePlayer === player[0]) ? player[1] : player[0];
         return activePlayer;
     }
 
-    board = gameboard.getBoard();
+    const validateWin = function (currentBoard) {
+    // check main diagonal
+    if (currentBoard[0][0] === currentBoard[1][1] && currentBoard[1][1] === currentBoard[2][2] && typeof currentBoard[0][0] !== "number" ){
+        return true;
+    }
+
+    // check anti-diagonal
+    if (currentBoard[0][2] === currentBoard[1][1] && currentBoard[1][1] === currentBoard[2][0] && typeof currentBoard[0][2] !== "number"){
+        return true;
+    }
+
+    // check rows
+    for (let i = 0; i < 3; i++) {
+        if ( currentBoard[i][0] === currentBoard[i][1] && currentBoard[i][1] === currentBoard[i][2] && typeof currentBoard[i][0] !== "number") {
+            return true;
+        }
+    }
+
+    // check columns
+    for (let i = 0; i < 3; i++) {
+        if ( currentBoard[0][i] === currentBoard[1][i] && currentBoard[1][i] === currentBoard[2][i] && typeof currentBoard[0][i] !== "number") {
+            return true;
+        }
+    }
+
+    // no winner
+    return false;
+};
 
 
-}
+const gameplay = function () {
+        let placed;
+        let won = false;
+
+        gameboard.displayBoard();
+
+
+        do {
+            
+            let choose = prompt(`${activePlayer.name} its your turn`);
+            choose = parseInt(choose);
+
+            gameboard.displayBoard();
+
+            placed = gameboard.placeChoices(activePlayer.choice, choose);
+            console.log(placed);
+
+            if (placed) {
+                console.log("placed: ", placed)
+
+                gameboard.displayBoard();
+                won = validateWin(gameboard.getCurrentBoard());
+
+                console.log("won : ", won);
+
+                if (won) {
+                    console.log(`${activePlayer.name} has Wonnn`);
+                }
+                else { switchPlayer(); }
+
+            }
+
+
+        } while (!won);
+
+    }
+
+    return { gameplay, }
+
+}();
+
+
+game.gameplay();
