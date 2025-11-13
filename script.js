@@ -42,6 +42,7 @@ const gameboard = (function Gameboard() {
 
 
 const game = function () {
+    
     const player = [
         {
             name: "player1",
@@ -63,28 +64,35 @@ const game = function () {
     const validateWin = function (currentBoard) {
     // check main diagonal
     if (currentBoard[0][0] === currentBoard[1][1] && currentBoard[1][1] === currentBoard[2][2] && typeof currentBoard[0][0] !== "number" ){
-        return true;
+        return "WIN";
     }
 
     // check anti-diagonal
     if (currentBoard[0][2] === currentBoard[1][1] && currentBoard[1][1] === currentBoard[2][0] && typeof currentBoard[0][2] !== "number"){
-        return true;
+        return "WIN";
     }
 
     // check rows
     for (let i = 0; i < 3; i++) {
         if ( currentBoard[i][0] === currentBoard[i][1] && currentBoard[i][1] === currentBoard[i][2] && typeof currentBoard[i][0] !== "number") {
-            return true;
+            return "WIN";
         }
     }
 
     // check columns
     for (let i = 0; i < 3; i++) {
         if ( currentBoard[0][i] === currentBoard[1][i] && currentBoard[1][i] === currentBoard[2][i] && typeof currentBoard[0][i] !== "number") {
-            return true;
+            return "WIN";
         }
     }
 
+    let oneDboard = currentBoard.flat();
+    let spaceLeft= oneDboard.filter((columns)=>{ return (typeof columns == "number")});
+    
+
+    if (spaceLeft == 0){
+        return "DRAW"
+    }
     // no winner
     return false;
 };
@@ -115,8 +123,11 @@ const gameplay = function () {
 
                 console.log("won : ", won);
 
-                if (won) {
+                if (won === "WIN") {
                     console.log(`${activePlayer.name} has Wonnn`);
+                }
+                else if (won === "DRAW"){
+                    console.log(`game is Drawn :)`)
                 }
                 else { switchPlayer(); }
 
